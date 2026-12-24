@@ -153,6 +153,52 @@
   .prog { height: 8px; background: #eef0f3; border-radius: 99px; margin-top: 14px; overflow: hidden; }
   .prog i { display: block; height: 100%; background: linear-gradient(90deg, #0f7b4f, #34d399); border-radius: 99px; animation: pulse 2s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .65; } }
+
+  .stack { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+  .sgroups { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .sgroup { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .sgroup h4 { margin: 0 0 2px; font-size: 14px; }
+  .sgroup p { margin: 0 0 10px; font-size: 12.5px; color: var(--ink2); }
+  .tool { font: inherit; font-size: 13.5px; font-weight: 600; padding: 6px 11px; margin: 0 6px 6px 0; border-radius: 99px; border: 1px solid var(--line); background: #f6f7f9; cursor: pointer; transition: .15s; }
+  .tool:hover { background: #fff; border-color: #c9cdd6; }
+  .tool.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .spanel { position: sticky; top: 74px; }
+  .spanel h3 { margin: 0 0 2px; font-size: 20px; }
+  .spanel .kind { font-size: 13px; color: var(--ink3); margin-bottom: 10px; }
+  .spanel dt { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink3); margin-top: 12px; }
+  .spanel dd { margin: 3px 0 0; font-size: 14.5px; }
+
+  .sub3 { font-size: 19px; margin: 34px 0 10px; }
+  .tl { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 0; position: relative; margin-bottom: 12px; }
+  .tl::before { content: ""; position: absolute; left: 4%; right: 4%; top: 15px; height: 2px; background: var(--line); }
+  .tlstep { position: relative; text-align: center; cursor: pointer; padding: 0 6px; background: none; border: 0; font: inherit; color: inherit; }
+  .tlstep .d { width: 32px; height: 32px; border-radius: 50%; margin: 0 auto 8px; background: #fff; border: 2px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--ink2); position: relative; transition: .2s; }
+  .tlstep b { display: block; font-size: 14px; }
+  .tlstep small { color: var(--ink3); font-size: 12px; }
+  .tlstep.on .d { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .tlpanel { font-size: 14.5px; }
+  .tlpanel h4 { margin: 0 0 6px; font-size: 16px; }
+  .tlpanel .nums { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .tlpanel .nums div { background: #f6f7f9; border-radius: 9px; padding: 7px 11px; font-size: 13px; color: var(--ink2); }
+  .tlpanel .nums b { display: block; font-size: 17px; color: var(--ink); }
+  .loop { display: grid; grid-template-columns: 1fr 300px; gap: 0; align-items: center; }
+  .feeds { display: grid; gap: 10px; }
+  .feed { display: grid; grid-template-columns: 1fr 70px; align-items: center; gap: 0; cursor: pointer; }
+  .feed .fc { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; transition: .15s; }
+  .feed .fc b { font-size: 15px; }
+  .feed .fc small { display: block; color: var(--ink2); font-size: 12.5px; }
+  .feed .fc .freq { float: right; font-size: 11px; font-weight: 700; color: var(--good); background: var(--good-soft); padding: 1px 7px; border-radius: 99px; }
+  .feed.on .fc { border-color: var(--accent); background: var(--accent-soft); }
+  .wire { height: 2px; background: var(--line); position: relative; overflow: hidden; }
+  .wire i { position: absolute; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: flow 1.8s linear infinite; }
+  .feed:nth-child(2) .wire i { animation-delay: .45s; } .feed:nth-child(3) .wire i { animation-delay: .9s; } .feed:nth-child(4) .wire i { animation-delay: 1.35s; }
+  @keyframes flow { from { left: -10px; } to { left: 100%; } }
+  .hub { background: var(--ink); color: #fff; border-radius: 16px; padding: 20px; min-height: 100%; display: flex; flex-direction: column; gap: 14px; }
+  .hubcore b { display: block; font-size: 18px; }
+  .hubcore span { color: #c8ccd6; font-size: 13px; }
+  .hubnote { font-size: 14px; color: #e6e8ee; border-top: 1px solid #343843; padding-top: 12px; }
+  .hubnote h5 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #9ea4b2; }
+  .hubnote ul { margin: 6px 0 0; padding-left: 18px; }
   footer { padding: 56px 0 80px; border-top: 1px solid var(--line); }
   .cta { background: var(--ink); color: #fff; border-radius: 16px; padding: 30px 32px; display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .cta h3 { margin: 0 0 4px; font-size: 22px; }
@@ -161,7 +207,11 @@
 
   @media (max-width: 900px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
-    .map-shell, .sim, .radar, .dbgrid { grid-template-columns: 1fr; }
+    .map-shell, .sim, .radar, .dbgrid, .stack, .loop { grid-template-columns: 1fr; }
+    .tl { grid-template-columns: repeat(2, minmax(0,1fr)); row-gap: 14px; } .tl::before { display: none; }
+    .feed { grid-template-columns: 1fr; } .wire { display: none; } .hub { margin-top: 12px; }
+    .sgroups { grid-template-columns: minmax(0,1fr); }
+    .spanel { position: static; }
     .dbstats { grid-template-columns: repeat(2, minmax(0,1fr)); }
     .lanes { grid-template-columns: 1fr 1fr; }
     .lane::after { display: none; }
@@ -184,14 +234,14 @@
 <nav><div class="wrap">
   <b><a href="https://www.linkedin.com/in/bansal-manit/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">Manit Bansal</a></b>
   <span class="links" style="display:flex;gap:22px">
-    <a href="#map">System map</a><a href="#db">Database</a><a href="#match">Matchmaking</a><a href="#radar">Deal radar</a><a href="#calib">Testing the AI</a><a href="#choices">Trade-offs</a>
+    <a href="#stack">Toolkit</a><a href="#map">System map</a><a href="#db">Database</a><a href="#match">Matchmaking</a><a href="#radar">Deal radar</a><a href="#calib">Testing the AI</a><a href="#choices">Trade-offs</a>
   </span>
 </div></nav>
 
 <header><div class="wrap">
   <div class="eyebrow">An interactive tour · 2026</div>
   <h1>I built the AI systems that run an investment banking research desk.</h1>
-  <p class="lede">Work that took analysts days now takes minutes: finding the right investors for a startup, writing the outreach, preparing every call and keeping the deal moving. A person reviews just two things, the intake card and the sample pitches, and usually only gives a go-ahead or a small tweak. Everything else runs on its own. This page shows what each system does and why I built it the way I did.</p>
+  <p class="lede">Work that took analysts days now takes minutes: finding the right investors for a startup, writing the outreach, preparing every call and keeping the deal moving. A person reviews just two things, the intake card and the sample pitches, and usually only gives a go-ahead or a small tweak. Everything else runs on its own. I use whichever model fits each job, from Claude and GPT models to Jev, along with Firecrawl and Keenable for reading the web. This page shows what each system does and why I built it the way I did.</p>
   <div class="stats">
     <div class="stat"><b>106,000+</b><span>investors in a database I built in-house, instead of paying for Tracxn or PitchBook</span></div>
     <div class="stat"><b>1.44M</b><span>deals and 1.27M investor-team people, kept fresh by agents</span></div>
@@ -199,6 +249,18 @@
     <div class="stat"><b>~15</b><span>Claude Code agents running on schedules and triggers</span></div>
   </div>
 </div></header>
+
+
+<!-- ================= TOOLKIT ================= -->
+<section id="stack"><div class="wrap">
+  <div class="eyebrow">The toolkit</div>
+  <h2>Not just Claude: the right model for each job</h2>
+  <p class="sec-lede">I don't use one model for everything. Each step gets the model or tool that does it best at the right cost: frontier models for judgment, cheap fast models for volume, a calibrated decision model for yes/no calls, small local models where speed matters, and dedicated tools for reading the web. Click any one to see where it's used.</p>
+  <div class="stack">
+    <div class="sgroups" id="sgroups"></div>
+    <aside class="card spanel" id="spanel"></aside>
+  </div>
+</div></section>
 
 <!-- ================= MAP ================= -->
 <section id="map"><div class="wrap">
@@ -223,16 +285,31 @@
 <section id="db"><div class="wrap">
   <div class="eyebrow">02 · The foundation</div>
   <h2>An investor database built in-house, with no Tracxn or PitchBook needed</h2>
-  <p class="sec-lede">Paid databases are expensive, slow to update and stale on early-stage funds. So I built our own: agents research every investor from public sources, work out what it actually does, map its team, portfolio and co-investors, and keep re-checking it. Everything else on this page runs on top of it.</p>
+  <p class="sec-lede">Paid databases are expensive, slow to update and thin on early-stage and non-US funds. So I built our own from public sources, country by country. Agents research every investor, work out what it actually does as well as what it says, map its team, portfolio and co-investors, and keep the whole thing current without anyone refreshing it. Everything else on this page runs on top of it.</p>
   <div class="dbstats">
-    <div class="stat"><b data-n="106070">0</b><span>investors (funds, angels, family offices, corporates)</span></div>
-    <div class="stat"><b data-n="1270720">0</b><span>investment-team people</span></div>
-    <div class="stat"><b data-n="1442100">0</b><span>deals: who backed which company</span></div>
-    <div class="stat"><b data-n="320235">0</b><span>portfolio companies</span></div>
-    <div class="stat"><b data-n="631794">0</b><span>co-investor links between investors</span></div>
-    <div class="stat"><b data-n="2810663">0</b><span>career positions tracked</span></div>
+    <div class="stat"><b data-n="106070">106,070</b><span>investors (funds, angels, family offices, corporates)</span></div>
+    <div class="stat"><b data-n="1270720">1,270,720</b><span>investment-team people</span></div>
+    <div class="stat"><b data-n="1442100">1,442,100</b><span>deals: who backed which company</span></div>
+    <div class="stat"><b data-n="320235">320,235</b><span>portfolio companies</span></div>
+    <div class="stat"><b data-n="631794">631,794</b><span>co-investor links between investors</span></div>
+    <div class="stat"><b data-n="2810663">2,810,663</b><span>career positions tracked</span></div>
   </div>
 
+  <h3 class="sub3">How I built it</h3>
+  <div class="tl" id="tl"></div>
+  <div class="card tlpanel" id="tlpanel"></div>
+
+  <h3 class="sub3">How it keeps itself up to date</h3>
+  <p class="sec-lede" style="margin-bottom:14px">Nobody refreshes it by hand. Four feeds keep finding what's new, and only the investors that changed get re-researched. Click a feed.</p>
+  <div class="loop">
+    <div class="feeds" id="feeds"></div>
+    <div class="hub">
+      <div class="hubcore"><b>Investor database</b><span>106K investors · 1.44M deals</span></div>
+      <div class="hubnote" id="hubnote"></div>
+    </div>
+  </div>
+
+  <h3 class="sub3">What one investor's record looks like</h3>
   <div class="dbgrid">
     <div class="card">
       <h4 style="margin:0 0 4px">Watch one investor's record get built</h4>
@@ -304,9 +381,9 @@
 
 <!-- ================= RADAR ================= -->
 <section id="radar"><div class="wrap">
-  <div class="eyebrow">04 · A sourcing agent</div>
-  <h2>Deal radar: a week of funding news in 34 minutes</h2>
-  <p class="sec-lede">The pipeline reads every funding announcement across RSS feeds and news sweeps, works out what each one actually is, reads the important ones in full and builds a deduplicated database of rounds and new funds. These are the real numbers from the week of 10–16 Dec 2026.</p>
+  <div class="eyebrow">04 · One of the feeds</div>
+  <h2>Deal radar: the news feed that keeps the database current</h2>
+  <p class="sec-lede">One of the four feeds into the investor database. It reads every funding announcement from RSS feeds and news sweeps, works out what each one is, reads the important ones in full, and turns them into structured deals. Each deal is matched against the database: known investors get the new deal on their record, and unknown ones are queued for research. A week of news takes 34 minutes. These are the real numbers from 10–16 Dec 2026.</p>
   <div class="radar">
     <div class="card">
       <ul class="steps" id="steps"></ul>
@@ -364,6 +441,47 @@
 </div></footer>
 
 <script>
+
+/* ======================= TOOLKIT ======================= */
+const STACK = [
+  { g:"Judgment and writing", d:"Where quality matters more than cost", tools:[
+    ["Claude Opus","Frontier reasoning","The model I build with in Claude Code: designing the pipelines, debugging them, and reviewing evaluation results before I trust a change.","When a wrong answer is expensive, use the strongest model."],
+    ["Claude Sonnet","Fast, high-quality writing and agents","Runs most of the agents: pre-call and post-call packs, deck reviews, financial models, intake cards, personalised investor pitches, and grading borderline funds. It was also the blind reviewer that checked the cheap judge's labels.","Near-frontier quality at a cost that works for every client, every day."],
+    ["Claude Haiku","Small and quick","Pulls structured data out of investor web pages in the refresh pipeline: portfolio companies, team members, stated focus.","Don't pay for a big model to do a small job."],
+    ["Claude Code","Where I build and run everything","Every system on this page was built in it. The agents run in it headless, on schedules and webhooks.","Agents that can read files, run code and use tools, not just chat."] ]},
+  { g:"High volume, low cost", d:"Millions of tokens a week", tools:[
+    ["GPT-6 Luna","Cheap, fast, structured output","Deal radar: sorts thousands of headlines a week and extracts each round as structured data, using about 1,600 calls and 4.3M tokens per weekly run. It also does the investor research in the refresh pipeline that's re-checking 17,600+ investors.","Triage is a volume problem. A small fast model in batches of 30 is the right trade."],
+    ["GPT-5.5","Strong general model","Matchmaking: turns a client's documents into an intake card, verifies each candidate fund with a written dossier, and picks the right people at each fund.","Strong judgment at a price that works for every fund on every client's list."],
+    ["GPT-5.4 mini","The cheap judge","First-pass labelling of investor–startup fit for the matchmaking benchmark.","Cheap enough to label at scale, but I checked it: blind Claude reviewers confirmed only 63% of its 'fit' labels (section 05)."] ]},
+  { g:"Calibrated decisions", d:"Typed yes/no questions with real probabilities", tools:[
+    ["Jev (TypeSafe)","A decision model, not a chat model","An experiment replacing the matchmaking LLM judge with code rules plus typed questions to Jev, such as 'Does this fund's recent portfolio include this stage?', with a probability for each answer. Built read-only, so it can't touch production.","A pass/fail call should come with a confidence I can set a threshold on, not a paragraph I have to parse."] ]},
+  { g:"Small and local models", d:"Fast and cheap, running on my own machine", tools:[
+    ["Cross-encoder re-ranker","Open-source ranking model","Re-scores investor–startup pairs as one leg of the matchmaking ranking.","Ranking millions of pairs with an LLM is wasteful. A small model trained for ranking is quicker and cheaper."],
+    ["Distilled skip model","Gradient-boosted model I trained","Learned from the LLM's own past verdicts to skip obvious rejects. It cuts LLM calls by 22–24% with no good fund lost.","Distil the expensive model's judgment into a tiny one wherever it's safe to."] ]},
+  { g:"Reading the web", d:"Each one has a different strength", tools:[
+    ["Firecrawl","Full-page scraping","The main reader for news articles and investor websites. It read 1,185 of the 1,488 articles in one deal-radar week.","Clean full text, so extraction has something real to work from."],
+    ["Keenable","Search and fetch","Web search and fetch for investor research and news sweeps. Also a fallback reader when Firecrawl can't get a page.","Two readers are better than one: when one fails, the other gets the page."],
+    ["Jina Reader","Lightweight page-to-text","A third fallback for pages the other two miss.","Layered fallbacks mean fewer 'headline only' records."],
+    ["LinkedIn data API","Profiles and company pages","Matches each investor to its LinkedIn page and maps its team.","Who works where is the core of who to write to."] ]},
+  { g:"Plumbing", d:"What it all runs on", tools:[
+    ["PostgreSQL","The database","106K investors, 1.27M people, 1.44M deals: the in-house database.","One source of truth, with every write additive and reviewable."],
+    ["Trigger.dev","Job orchestration","Long-running pipelines, retries, and webhooks that resume a job when a slow step finishes.","Pipelines that survive failures without someone watching them."],
+    ["Google Workspace APIs","Docs, Sheets, Drive","Every output lands where the team already works: memos as Docs, models and trackers as Sheets.","Meet people where they work instead of adding another tool to learn."] ]},
+];
+const sg = document.getElementById('sgroups'), sp = document.getElementById('spanel');
+let firstTool = null;
+STACK.forEach(gr => {
+  const d = document.createElement('div'); d.className = 'sgroup'; d.innerHTML = `<h4>${gr.g}</h4><p>${gr.d}</p>`;
+  gr.tools.forEach(t => {
+    const b = document.createElement('button'); b.className = 'tool'; b.textContent = t[0];
+    b.onclick = () => { sg.querySelectorAll('.tool').forEach(x => x.classList.toggle('on', x === b)); sp.innerHTML = `<h3>${t[0]}</h3><div class="kind">${t[1]} · ${gr.g}</div><dl><dt>Where I use it</dt><dd>${t[2]}</dd><dt>Why this one</dt><dd>${t[3]}</dd></dl>`; };
+    if (!firstTool) firstTool = b;
+    d.appendChild(b);
+  });
+  sg.appendChild(d);
+});
+firstTool.click();
+
 /* ======================= SYSTEM MAP ======================= */
 const NODES = {
   precall:  { t:"Pre-call pack", s:"Before the first client call", lane:0, auto:true,
@@ -428,7 +546,7 @@ const NODES = {
     does:"A 9-stage pipeline per investor: resolve the entity → classify it → find LinkedIn → build the firm profile → infer its thesis from what it says and what it actually backs → map the team → map co-investors → deduplicate → load into the database. A ledger records progress per investor so a crashed wave resumes where it stopped.",
     why:"Every hard-won fix is written down as a rule with a test that enforces it: 45 so far, all run for free before any change ships.",
     num:"106K investors · 1.27M people · 1.44M deals · 320K companies" },
-  radar:    { t:"Deal radar", s:"Funding news → deal database", lane:"f", auto:true, link:"#radar",
+  radar:    { t:"Deal radar", s:"News + filings → keeps the database current", lane:"f", auto:true, link:"#radar",
     trig:"Runs weekly",
     does:"Reads a week of funding news, sorts it with a cheap model, reads the articles that matter, extracts structured deals and merges them across sources. See section 04.",
     why:"Spend tokens only where they change the answer.",
@@ -442,7 +560,7 @@ LANES.forEach((name, i) => {
   lanesEl.appendChild(d);
 });
 Object.entries(NODES).filter(([, n]) => n.lane === 'f').forEach(([k, n]) => {
-  const d = document.createElement('div'); d.className = 'lane'; d.innerHTML = `<h4>${k === 'engine' ? 'Data foundation' : 'Sourcing'}</h4>`; d.appendChild(btn(k, n)); fEl.appendChild(d);
+  const d = document.createElement('div'); d.className = 'lane'; d.innerHTML = `<h4>${k === 'engine' ? 'Data foundation' : 'Keeping it current'}</h4>`; d.appendChild(btn(k, n)); fEl.appendChild(d);
 });
 function btn(k, n) {
   const b = document.createElement('button'); b.className = 'node'; b.dataset.k = k;
@@ -589,6 +707,59 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 run();
 ['calib', 'radar', 'db'].forEach(id => io.observe(document.getElementById(id)));
 
+
+
+/* ======================= DB BUILD TIMELINE + LOOP ======================= */
+const TL = [
+  ["May 2026", "Country waves", "Build the universe, one region at a time",
+   "I built the base universe in waves: the US first, then the UK, the UAE, 41 other European countries, India and the rest of the world, then a final sweep for 16,938 funds with no country at all. Every entry passes an \"is this actually an investor?\" gate before any money is spent researching it.",
+   [["9,624", "US funds classified in 3h 40m"], ["7", "waves, worldwide"], ["16,938", "funds with no country, found and swept"]]],
+  ["May–Jun 2026", "Enrichment", "From a name to a full profile",
+   "For each investor: verify its LinkedIn page, build the firm profile, map the investment team, and infer its thesis twice: what it says it backs, and what it actually backs based on its deals. The two are reconciled, and differences are flagged.",
+   [["1.27M", "investment-team people"], ["1.44M", "deals"], ["320K", "portfolio companies"]]],
+  ["Jun 2026", "One engine", "~120 scripts become one system",
+   "The first version was about 120 one-off scripts. I rebuilt it as a single engine where the unit of work is one investor, run through 9 stages, with a ledger recording where every investor is. A crashed run resumes where it stopped, and only what changed gets written.",
+   [["9", "stages per investor"], ["1", "ledger for 106K investors"], ["45", "regression-tested rules"]]],
+  ["Mid-2026", "Connections", "Who invests with whom",
+   "Every deal reveals co-investors. The engine maps those links, and when it finds a firm that isn't in the database, it classifies it and adds it automatically, but only if it clears a confidence bar of 0.85 and survives a second, adversarial check.",
+   [["632K", "co-investor links"], ["0.85", "confidence bar for auto-adding"], ["2", "independent votes per new firm"]]],
+  ["Dec 2026", "Self-updating", "Feeds that keep it current",
+   "News, regulator filings, co-investor discovery and website re-checks now keep finding what's new. Only the investors that changed are re-researched, never a blanket re-run. The refresh pipeline is re-checking 17,600+ investors as I write this.",
+   [["4", "feeds"], ["17,600+", "investors re-researched this week"], ["0", "manual refreshes"]]],
+];
+const tlEl = document.getElementById('tl'), tlp = document.getElementById('tlpanel');
+TL.forEach((t, i) => {
+  const b = document.createElement('button'); b.className = 'tlstep';
+  b.innerHTML = `<div class="d">${i + 1}</div><b>${t[1]}</b><small>${t[0]}</small>`;
+  b.onclick = () => { tlEl.querySelectorAll('.tlstep').forEach((x, j) => x.classList.toggle('on', j <= i));
+    tlp.innerHTML = `<h4>${t[2]}</h4><div>${t[3]}</div><div class="nums">${t[4].map(n => `<div><b>${n[0]}</b>${n[1]}</div>`).join('')}</div>`; };
+  tlEl.appendChild(b);
+});
+tlEl.querySelectorAll('.tlstep')[0].click();
+
+const FEEDS = [
+  ["Regulator filings", "New funds the moment they register", "Daily", "Free public registers in several countries:",
+   ["US SEC Form ADV: new advisers and new private funds", "US SEC Form D and Form C: companies and pooled funds raising money", "India SEBI: newly registered AIFs", "Singapore MAS: new fund managers", "France BODACC: startup capital increases"],
+   "A new fund often appears in a filing before it appears in any database or press release."],
+  ["Funding news", "Every new round, worldwide", "Daily", "The deal radar (section 04) reads RSS feeds and news sweeps:",
+   ["Sorts every item: funding round, new fund, roundup or noise", "Reads the important articles in full", "Extracts the company, round, amount and every investor", "Matches each one against the database: known investors get the new deal; unknown ones are queued for research"],
+   "In the week of 10–16 Dec: 1,347 rounds and 283 new funds."],
+  ["Co-investor discovery", "Every deal reveals new investors", "Continuous", "When a deal lands, the engine looks at who else invested:",
+   ["Co-investor links are added or strengthened", "A firm that isn't in the database is classified automatically", "It's added only if it clears a 0.85 confidence bar and a second, adversarial vote", "Then it's researched like any other investor"],
+   "The database grows outward from real deals, not from a purchased list."],
+  ["Website re-checks", "What changed on the investor's own site", "Rolling", "The refresh pipeline re-researches investors from scratch:",
+   ["Portfolio page, including archived versions to catch dropped companies", "Team page: new partners and analysts, people who left", "Stated focus: sectors, stages, cheque sizes", "Differences are flagged for review, never silently overwritten"],
+   "17,600+ investors re-checked this week, in batches of 200 across parallel lanes."],
+];
+const fd = document.getElementById('feeds'), hn = document.getElementById('hubnote');
+FEEDS.forEach((f, i) => {
+  const d = document.createElement('div'); d.className = 'feed';
+  d.innerHTML = `<div class="fc"><span class="freq">${f[2]}</span><b>${f[0]}</b><small>${f[1]}</small></div><div class="wire"><i></i></div>`;
+  d.onclick = () => { fd.querySelectorAll('.feed').forEach(x => x.classList.toggle('on', x === d));
+    hn.innerHTML = `<h5>${f[0]}</h5>${f[3]}<ul>${f[4].map(x => `<li>${x}</li>`).join('')}</ul><p style="margin:10px 0 0;color:#9ea4b2">${f[5]}</p>`; };
+  fd.appendChild(d);
+});
+fd.querySelector('.feed').click();
 
 /* ======================= DATABASE ======================= */
 const DBS = [
