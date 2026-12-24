@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manit Bansal · What I've built</title>
+<meta name="description" content="An interactive tour of the AI systems I built to run an investment banking research desk.">
+<style>
+  :root {
+    --ink: #15171c; --ink2: #4a4f5a; --ink3: #7b808c; --line: #e4e6ea; --bg: #fbfbfc; --card: #ffffff;
+    --accent: #3d5afe; --accent-soft: #eef1ff; --gate: #b45309; --gate-soft: #fff4e5; --good: #0f7b4f; --good-soft: #e8f6ef;
+    --bad: #b42318; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.5; font-size: 16px; }
+  a { color: var(--accent); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  nav { position: sticky; top: 0; z-index: 20; background: rgba(251,251,252,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 22px; height: 54px; font-size: 14px; }
+  nav b { margin-right: auto; }
+  nav a { color: var(--ink2); text-decoration: none; }
+  nav a:hover { color: var(--ink); }
+  header { padding: 72px 0 40px; }
+  .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.08; letter-spacing: -.02em; margin: 10px 0 16px; max-width: 820px; }
+  .lede { font-size: 19px; color: var(--ink2); max-width: 720px; margin: 0; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 36px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .stat b { display: block; font-size: 28px; letter-spacing: -.02em; }
+  .stat span { color: var(--ink2); font-size: 14px; }
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 30px; letter-spacing: -.015em; margin: 6px 0 8px; }
+  .sec-lede { color: var(--ink2); max-width: 760px; margin: 0 0 26px; }
+  .note { font-size: 13px; color: var(--ink3); }
+
+  /* ---------- system map ---------- */
+  .map-shell { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+  .lanes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .lane { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 10px; position: relative; }
+  .lane h4 { margin: 0 0 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); }
+  .lane:not(:last-child)::after { content: "→"; position: absolute; right: -10px; top: 12px; color: var(--ink3); font-size: 14px; }
+  .node { display: block; width: 100%; text-align: left; background: #f6f7f9; border: 1px solid transparent; border-radius: 9px; padding: 9px 10px; margin-bottom: 8px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; transition: .15s; }
+  .node small { display: block; font-weight: 400; color: var(--ink2); font-size: 12px; margin-top: 2px; }
+  .node:hover { border-color: #c9cdd6; background: #fff; }
+  .node.active { border-color: var(--accent); background: var(--accent-soft); }
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 99px; margin-top: 5px; }
+  .pill.gate { background: var(--gate-soft); color: var(--gate); }
+  .pill.auto { background: var(--good-soft); color: var(--good); }
+  .foundation { margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .foundation .lane::after { display: none; }
+  .foundation .node { margin: 0; }
+  .panel { position: sticky; top: 74px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; min-height: 380px; }
+  .panel h3 { margin: 0 0 4px; font-size: 20px; }
+  .panel .trig { font-size: 13px; color: var(--ink3); margin-bottom: 12px; }
+  .panel dt { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ink3); margin-top: 12px; }
+  .panel dd { margin: 3px 0 0; font-size: 14.5px; }
+  .legend { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; font-size: 13px; color: var(--ink2); align-items: flex-start; flex-wrap: wrap; }
+
+  /* ---------- simulator ---------- */
+  .sim { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .ctl h4 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink3); }
+  .ctl + .ctl { margin-top: 20px; }
+  .opt { display: block; width: 100%; text-align: left; font: inherit; font-size: 14px; padding: 9px 11px; margin-bottom: 6px; border-radius: 9px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .opt small { display: block; color: var(--ink2); font-size: 12px; }
+  .opt.on { border-color: var(--accent); background: var(--accent-soft); }
+  .opt .tag { float: right; font-size: 11px; color: var(--good); font-weight: 700; }
+  .check { display: flex; gap: 9px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+  .check input { margin-top: 4px; }
+  .run { margin-top: 18px; width: 100%; font: inherit; font-weight: 700; font-size: 15px; padding: 11px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
+  .run:hover { filter: brightness(1.08); }
+  .funnel .row { display: grid; grid-template-columns: 190px 1fr 92px; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .funnel .lbl { font-size: 14px; font-weight: 600; }
+  .funnel .lbl small { display: block; font-weight: 400; color: var(--ink2); font-size: 12px; }
+  .bar { height: 30px; background: #f0f1f4; border-radius: 7px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3d5afe, #6b7fff); border-radius: 7px; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+  .bar.llm i { background: linear-gradient(90deg, #7c3aed, #a78bfa); }
+  .bar.human i { background: linear-gradient(90deg, #b45309, #f59e0b); }
+  .cnt { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; font-size: 15px; }
+  .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 6px; }
+  .metric { background: #f6f7f9; border-radius: 10px; padding: 10px 12px; }
+  .metric b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+  .metric span { font-size: 12.5px; color: var(--ink2); }
+  .metric.warn b { color: var(--bad); }
+  .metric.ok b { color: var(--good); }
+  .insight { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--accent-soft); font-size: 14.5px; }
+  table.short { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14px; }
+  table.short th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink3); border-bottom: 1px solid var(--line); padding: 6px 8px; }
+  table.short td { border-bottom: 1px solid var(--line); padding: 8px; vertical-align: top; }
+  table.short td.sc { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .fade { opacity: 0; transform: translateY(6px); transition: .4s; }
+  .fade.in { opacity: 1; transform: none; }
+
+  /* ---------- radar ---------- */
+  .radar { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: grid; grid-template-columns: 26px 1fr 80px; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--line); opacity: .35; transition: .35s; }
+  .steps li.done { opacity: 1; }
+  .steps .dot { width: 22px; height: 22px; border-radius: 50%; background: #e7e9ee; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--ink2); }
+  .steps li.done .dot { background: var(--accent); color: #fff; }
+  .steps .t { font-size: 14.5px; font-weight: 600; }
+  .steps .t small { display: block; font-weight: 400; color: var(--ink2); font-size: 12.5px; }
+  .steps .n { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .hbar { display: grid; grid-template-columns: 120px 1fr 56px; gap: 10px; align-items: center; margin: 8px 0; font-size: 14px; }
+  .hbar .b { height: 18px; background: #f0f1f4; border-radius: 5px; overflow: hidden; }
+  .hbar .b i { display: block; height: 100%; width: 0; background: var(--accent); transition: width 1s; }
+  .hbar .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .triage { display: flex; height: 34px; border-radius: 8px; overflow: hidden; margin: 10px 0 6px; }
+  .triage div { display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; transition: flex 1s; flex: 0; white-space: nowrap; overflow: hidden; }
+  .tri-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: var(--ink2); }
+  .tri-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; background: var(--c); vertical-align: -1px; }
+
+  /* ---------- calibration ---------- */
+  .calib .row { display: grid; grid-template-columns: 170px 1fr 120px; gap: 12px; align-items: center; margin: 12px 0; cursor: pointer; }
+  .calib .b { height: 26px; background: #f0f1f4; border-radius: 6px; overflow: hidden; position: relative; }
+  .calib .b i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--good); transition: width 1s; }
+  .calib .row.alert .b i { background: #f59e0b; }
+  .calib .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* ---------- decisions ---------- */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .flip { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; cursor: pointer; transition: .2s; min-height: 170px; }
+  .flip:hover { border-color: #c9cdd6; }
+  .flip h4 { margin: 0 0 6px; font-size: 16px; }
+  .flip .q { color: var(--ink2); font-size: 14.5px; }
+  .flip .a { display: none; font-size: 14.5px; }
+  .flip.open .q { display: none; }
+  .flip.open .a { display: block; }
+  .flip .hint { font-size: 12px; color: var(--accent); margin-top: 10px; font-weight: 600; }
+  .flip.open { background: var(--accent-soft); border-color: var(--accent); }
+
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .how .card h4 { margin: 0 0 6px; }
+  .how .card p { margin: 0; color: var(--ink2); font-size: 14.5px; }
+  footer { padding: 56px 0 80px; border-top: 1px solid var(--line); }
+  .cta { background: var(--ink); color: #fff; border-radius: 16px; padding: 30px 32px; display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .cta h3 { margin: 0 0 4px; font-size: 22px; }
+  .cta p { margin: 0; color: #c8ccd6; max-width: 620px; }
+  .cta a { background: #fff; color: var(--ink); padding: 11px 18px; border-radius: 10px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .map-shell, .sim, .radar { grid-template-columns: 1fr; }
+    .lanes { grid-template-columns: 1fr 1fr; }
+    .lane::after { display: none; }
+    .panel { position: static; }
+    .grid3, .how { grid-template-columns: 1fr; }
+    .funnel .row { grid-template-columns: 130px 1fr 70px; }
+    nav .links { display: none; }
+  }
+  @media (max-width: 560px) {
+    .stats, .lanes, .foundation, .metrics { grid-template-columns: minmax(0, 1fr); }
+    .funnel .row, .calib .row { grid-template-columns: minmax(0, 1fr) 70px; }
+    .funnel .row .bar, .calib .row .b { grid-column: 1 / -1; grid-row: 2; }
+    .hbar { grid-template-columns: 90px minmax(0, 1fr) 48px; }
+    header { padding-top: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <b><a href="https://www.linkedin.com/in/bansal-manit/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">Manit Bansal</a></b>
+  <span class="links" style="display:flex;gap:22px">
+    <a href="#map">System map</a><a href="#match">Matchmaking</a><a href="#radar">Deal radar</a><a href="#calib">Testing the AI</a><a href="#choices">Trade-offs</a>
+  </span>
+</div></nav>
+
+<header><div class="wrap">
+  <div class="eyebrow">An interactive tour · 2026</div>
+  <h1>I built the AI systems that run an investment banking research desk.</h1>
+  <p class="lede">Work that took analysts days now takes hours: finding the right investors for a startup, writing the outreach, preparing every call and keeping the deal moving. People step in only where judgment or reputation is at stake. This page shows what each system does and why I built it the way I did.</p>
+  <div class="stats">
+    <div class="stat"><b>89,000+</b><span>investor firms in the database I built</span></div>
+    <div class="stat"><b>4.2M+</b><span>investor contacts, ranked for each client</span></div>
+    <div class="stat"><b>3 days → 3 hrs</b><span>research time per client</span></div>
+    <div class="stat"><b>~15</b><span>Claude Code agents running on schedules and triggers</span></div>
+  </div>
+</div></header>
+
+<!-- ================= MAP ================= -->
+<section id="map"><div class="wrap">
+  <div class="eyebrow">01 · The whole system</div>
+  <h2>One client, from first email to live campaign</h2>
+  <p class="sec-lede">Each box is something I built. Click one to see what it does, what starts it, and the decision that shaped it.</p>
+  <div class="map-shell">
+    <div>
+      <div class="lanes" id="lanes"></div>
+      <div class="foundation" id="foundation"></div>
+      <div class="legend">
+        <span><span class="pill gate">Human gate</span> a person approves before anything goes to a client or investor</span>
+        <span><span class="pill auto">Automatic</span> runs on a schedule, webhook or sheet row</span>
+      </div>
+    </div>
+    <aside class="panel" id="panel"></aside>
+  </div>
+</div></section>
+
+<!-- ================= MATCHMAKING ================= -->
+<section id="match"><div class="wrap">
+  <div class="eyebrow">02 · The one I'm proudest of</div>
+  <h2>Run the matchmaking engine</h2>
+  <p class="sec-lede">Choose a startup and run it. The engine narrows tens of thousands of investors to a shortlist the client can actually work through. Then change the design choices to see the trade-offs I tested.
+  <br><span class="note">The startups, counts and shortlist rows are illustrative. The percentages come from my backtests and evaluations.</span></p>
+
+  <div class="sim">
+    <div class="card">
+      <div class="ctl">
+        <h4>1 · Pick a startup</h4>
+        <div id="presets"></div>
+      </div>
+      <div class="ctl">
+        <h4>2 · How LLM verification runs</h4>
+        <div id="verify"></div>
+      </div>
+      <div class="ctl">
+        <h4>3 · Try the idea I rejected</h4>
+        <label class="check"><input type="checkbox" id="dense"> <span>Add a vector-embedding search leg<br><small class="note">the fashionable choice in 2026</small></span></label>
+      </div>
+      <button class="run" id="runBtn">Run matchmaking ▶</button>
+    </div>
+
+    <div class="card">
+      <div class="funnel" id="funnel"></div>
+      <div class="metrics" id="metrics"></div>
+      <div class="insight fade" id="insight"></div>
+      <table class="short fade" id="shortlist"></table>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= RADAR ================= -->
+<section id="radar"><div class="wrap">
+  <div class="eyebrow">03 · A sourcing agent</div>
+  <h2>Deal radar: a week of funding news in 34 minutes</h2>
+  <p class="sec-lede">The pipeline reads every funding announcement across RSS feeds and news sweeps, works out what each one actually is, reads the important ones in full and builds a deduplicated database of rounds and new funds. These are the real numbers from the week of 10–16 Dec 2026.</p>
+  <div class="radar">
+    <div class="card">
+      <ul class="steps" id="steps"></ul>
+      <button class="run" id="radarBtn">Replay the week ▶</button>
+    </div>
+    <div class="card">
+      <h4 style="margin:0 0 4px">How the cheap model sorted 3,542 headlines</h4>
+      <div class="triage" id="triage"></div>
+      <div class="tri-legend" id="trilegend"></div>
+      <h4 style="margin:22px 0 4px">What came out: 1,347 deals</h4>
+      <div id="types"></div>
+      <div class="insight" style="margin-top:18px">This is the first thing I'd build for a consumer team: the same pipeline pointed at Indian consumer rounds, app-store charts and founder moves, sending a weekly note on themes before they're obvious.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= CALIBRATION ================= -->
+<section id="calib"><div class="wrap">
+  <div class="eyebrow">04 · Testing the AI before trusting it</div>
+  <h2>I checked the AI grader before trusting it</h2>
+  <p class="sec-lede">A cheap LLM judge labelled investor–startup pairs to build my benchmark. Before relying on those labels, I took a stratified sample of 100 pairs and had three blind, independent Claude reviewers re-grade each one from the same evidence. Click a row to see what it meant.</p>
+  <div class="card calib">
+    <div id="calibRows"></div>
+    <div class="insight" id="calibNote">Click a row.</div>
+  </div>
+</div></section>
+
+<!-- ================= CHOICES ================= -->
+<section id="choices"><div class="wrap">
+  <div class="eyebrow">05 · Choices and trade-offs</div>
+  <h2>The decisions behind it</h2>
+  <p class="sec-lede">Each card is a fork in the road I hit. Click one to see which way I went and why.</p>
+  <div class="grid3" id="cards"></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="eyebrow">06 · How I work</div>
+  <h2>Agent-native, every day</h2>
+  <div class="how">
+    <div class="card"><h4>Several agents at once</h4><p>Most days I have background agents running enrichment waves, scheduled pipelines and research sweeps while I work on something else.</p></div>
+    <div class="card"><h4>Two independent sessions</h4><p>For research that matters, I run two sessions on the same brief without letting them see each other, then study where they disagree. I used this for a VC fellowship case study in consumer tech: two six-sector scorecards, 68 startups screened and an investment memo.</p></div>
+    <div class="card"><h4>The right model for each job</h4><p>Cheap, fast models do triage. Strong models do judgment and writing. Blind review across several models checks anything I'll rely on. If I've done something by hand twice, it becomes an agent.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="cta">
+    <div>
+      <h3>Want to see the real systems?</h3>
+      <p>The code and data belong to my employer and include real clients, so this page shows only the design and aggregate results. I'd be glad to screen-share and walk through every system live.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a href="mailto:manitbansal@outlook.com">Get in touch</a><a href="https://www.linkedin.com/in/bansal-manit/" target="_blank" rel="noopener" style="background:transparent;color:#fff;border:1px solid #5a5f6b">LinkedIn</a></div>
+  </div>
+  <p class="note" style="margin-top:18px">Built with Claude Code. No proprietary code, client names, prompts or internal tooling appear on this page.</p>
+</div></footer>
+
+<script>
+/* ======================= SYSTEM MAP ======================= */
+const NODES = {
+  precall:  { t:"Pre-call pack", s:"Before the first client call", lane:0, gate:true,
+    trig:"Starts when a new client row appears in the team's tracker sheet",
+    does:"Reads whatever the client sent, in any format (deck, financial model, notes, documents), and writes three things: a prep report for the analyst, a questionnaire for the client, and a pitch-deck review if a deck came in.",
+    why:"Clients send material in any shape. Instead of making them fill in a form, the agent reads everything and asks only for what is missing." },
+  postcall: { t:"Post-call pack", s:"After the onboarding call", lane:0, gate:true,
+    trig:"An analyst clicks it after the call",
+    does:"Pulls the call transcript, updates the questionnaire with what was said, and writes the post-call memo, client notes and a call QC that scores how much of the required ground the call covered.",
+    why:"The QC score turns a subjective review of 'how did the call go' into a checklist a junior analyst can learn from." },
+  deckrev:  { t:"Pitch-deck review", s:"Feedback as a visual deck", lane:0, gate:true,
+    trig:"Runs as part of the pre-call or post-call pack",
+    does:"Writes detailed slide-by-slide feedback, then turns it into a short visual presentation (HTML and PDF) the founder can actually use.",
+    why:"Founders skim long written feedback. A short visual deck gets acted on." },
+  fm:       { t:"Financial model", s:"3 statements + valuation", lane:1, gate:true,
+    trig:"An analyst requests it from the client folder",
+    does:"Builds a client-friendly input sheet from the documents, then a complete model in Google Sheets: P&L, balance sheet, cash flow and valuation. Revisions come from analyst comments.",
+    why:"The output is a live spreadsheet with formulas, not a picture of one, so analysts and founders can keep working in it." },
+  deckgen:  { t:"Deck builder", s:"Content → design → versions", lane:1, gate:true,
+    trig:"Three gated commands an analyst runs in order",
+    does:"Drafts slide content from the client's folder and website for review, sets a design contract (theme, value words, imagery), then builds the deck with several design variants per slide. A person picks one variant per slide, and every feedback round is saved as a new version.",
+    why:"AI is good at generating options and people are good at choosing. The design-variant matrix plays to both." },
+  intake:   { t:"Intake card", s:"Client → structured brief", lane:1, gate:true,
+    trig:"A row in the tracker sheet",
+    does:"Turns a client's materials into one structured card: sectors, stage, raise size, geography, a description built to exclude wrong-fit investors, and known investors to include or verify.",
+    why:"Matchmaking is only as good as its input. I found mistakes in the card mattered more than the ranking algorithm, so this step got its own agent and its own review gate." },
+  match:    { t:"Matchmaking engine", s:"89K firms → shortlist", lane:2, auto:true, link:"#match",
+    trig:"Runs once the intake card is approved",
+    does:"Hard eligibility filter, scoring on several signals, a niche tier for specialist investors, then LLM verification with a written dossier for each fund. Output is a ranked shortlist.",
+    why:"It's measured against real rounds. 99.2% of a round's actual backers get through the filter in backtests. Try it in section 02.",
+    num:"99.2% backer recall at the eligibility gate" },
+  tiers:    { t:"Contact selection", s:"Who to write to at each fund", lane:2, auto:true,
+    trig:"Runs right after the funds are chosen",
+    does:"Scores every contact on how likely they are to respond to this particular client, then builds A, B and C tiers. Each tier is one partner plus two analysts.",
+    why:"Pairing a partner with analysts in every tier means a fund never hears from only juniors or only the top." },
+  enrich:   { t:"Email check + channel split", s:"Email or LinkedIn", lane:2, auto:true,
+    trig:"A webhook fires when email verification finishes",
+    does:"Verifies every contact's email. Clean addresses go to email campaigns and the rest go to LinkedIn. It deduplicates contacts and moves the client to the next stage on its own.",
+    why:"It's event-driven, not polled: the pipeline resumes the moment the slow external step finishes." },
+  angels:   { t:"Angel investors", s:"Curated list → pipeline", lane:2, auto:true,
+    trig:"An analyst-curated sheet tab",
+    does:"Brings in hand-picked angel investors, fills in missing emails, assigns each a channel and writes angel-specific pitches.",
+    why:"Angels don't fit fund-shaped data, so they get their own track instead of being squeezed into the fund pipeline." },
+  pitch:    { t:"Personalised pitches", s:"One pitch per investor", lane:3, gate:true,
+    trig:"After the client approves a base pitch",
+    does:"Adapts the approved pitch to every investor on the list: a long email and a short LinkedIn note, written in batches by fund priority and contact tier. It skips anyone who already has a pitch.",
+    why:"Personalisation starts from a pitch the client has already approved, so the AI tailors the message but never invents claims." },
+  campaign: { t:"Campaign drafts", s:"Email + LinkedIn", lane:3, gate:true,
+    trig:"A row in a campaigns sheet, then a second approval",
+    does:"Creates email and LinkedIn campaigns as drafts, routing each tier to the right sender, and writes the campaign IDs back to the sheet. A campaign goes live only when a person flips Activate after reviewing the drafts.",
+    why:"Two passes by design. Nothing reaches an investor's inbox without a person approving it, because that's where reputation is at stake." },
+  callprep: { t:"Investor call prep", s:"Before every investor call", lane:3, gate:true,
+    trig:"When an investor call is booked",
+    does:"Writes a report on the fund, a call structure tailored to that investor, a mock-call guide for the analyst, and feedback after the call.",
+    why:"Founders practise against the specific investor they're about to meet, not a generic one." },
+  dash:     { t:"Command center", s:"The whole desk, every night", lane:4, auto:true,
+    trig:"A nightly schedule",
+    does:"Pulls the CRM boards, deal trackers and the database, then rebuilds a management dashboard: client timelines, lifecycle stages, flags, monthly trends, team performance and at-risk deals.",
+    why:"It flags at-risk deals before anyone has to ask." },
+  engine:   { t:"Investor data engine", s:"The foundation under everything", lane:"f", auto:true,
+    trig:"Runs in waves across the whole investor universe",
+    does:"A 9-stage pipeline per investor: resolve the entity → classify it → find LinkedIn → build the firm profile → infer its thesis from what it says and what it actually backs → map the team → map co-investors → deduplicate → load into the database. A ledger records progress per investor so a crashed wave resumes where it stopped.",
+    why:"Every hard-won fix is written down as a rule with a test that enforces it: 45 so far, all run for free before any change ships.",
+    num:"89,000+ firms · 4.2M+ contacts" },
+  radar:    { t:"Deal radar", s:"Funding news → deal database", lane:"f", auto:true, link:"#radar",
+    trig:"Runs weekly",
+    does:"Reads a week of funding news, sorts it with a cheap model, reads the articles that matter, extracts structured deals and merges them across sources. See section 03.",
+    why:"Spend tokens only where they change the answer.",
+    num:"4,820 items → 1,347 rounds in 34 min" },
+};
+const LANES = ["Onboard", "Prepare", "Research", "Outreach", "Run the desk"];
+const lanesEl = document.getElementById('lanes'), fEl = document.getElementById('foundation'), panel = document.getElementById('panel');
+LANES.forEach((name, i) => {
+  const d = document.createElement('div'); d.className = 'lane'; d.innerHTML = `<h4>${name}</h4>`;
+  Object.entries(NODES).filter(([, n]) => n.lane === i).forEach(([k, n]) => d.appendChild(btn(k, n)));
+  lanesEl.appendChild(d);
+});
+Object.entries(NODES).filter(([, n]) => n.lane === 'f').forEach(([k, n]) => {
+  const d = document.createElement('div'); d.className = 'lane'; d.innerHTML = `<h4>${k === 'engine' ? 'Data foundation' : 'Sourcing'}</h4>`; d.appendChild(btn(k, n)); fEl.appendChild(d);
+});
+function btn(k, n) {
+  const b = document.createElement('button'); b.className = 'node'; b.dataset.k = k;
+  b.innerHTML = `${n.t}<small>${n.s}</small><span class="pill ${n.gate ? 'gate' : 'auto'}">${n.gate ? 'Human gate' : 'Automatic'}</span>`;
+  b.onclick = () => show(k); return b;
+}
+function show(k) {
+  const n = NODES[k];
+  document.querySelectorAll('.node').forEach(x => x.classList.toggle('active', x.dataset.k === k));
+  panel.innerHTML = `<h3>${n.t}</h3><div class="trig">${n.trig}</div>
+    <dl><dt>What it does</dt><dd>${n.does}</dd><dt>Why it's built this way</dt><dd>${n.why}</dd>
+    ${n.num ? `<dt>Number</dt><dd><b>${n.num}</b></dd>` : ''}</dl>
+    ${n.link ? `<p><a href="${n.link}">Try it below ↓</a></p>` : ''}`;
+}
+show('match');
+
+/* ======================= MATCHMAKING SIM ======================= */
+const PRESETS = [
+  { k:"d2c", t:"Consumer brand, India", s:"Seed · ₹15 Cr raise · D2C personal care", gate:3410, scored:620, verified:410, short:140,
+    rows:[["Seed fund · Bengaluru","Leads ₹8–25 Cr consumer seeds; 6 D2C brands backed since 2024",9.1],
+          ["Consumer-focused early-stage fund · Mumbai","Thesis note names 'new-age personal care'; follow-on reserves",8.7],
+          ["Operator angel network","Ex-founders of two listed consumer brands; cheque fits",8.2],
+          ["Multi-stage fund, consumer arm","Strong sector fit, but usually starts at Series A: kept as tier B",7.4]] },
+  { k:"saas", t:"B2B SaaS, cross-border", s:"Series A · $8M · AI for finance teams", gate:5240, scored:780, verified:520, short:170,
+    rows:[["US–India cross-border fund","4 Series A finance-software deals in 24 months",9.0],
+          ["Enterprise SaaS fund · Bengaluru","Co-invests with US funds; $5–10M Series A cheques",8.8],
+          ["Corporate venture arm","Strategic fit with core banking product line",7.9],
+          ["Seed fund with an opportunity vehicle","Backed the company's closest comparable at seed",7.6]] },
+  { k:"health", t:"Consumer health AI", s:"Pre-seed · $1.5M · AI nutrition coach", gate:2180, scored:470, verified:330, short:110,
+    rows:[["Healthtech seed fund","Leads pre-seed health apps; clinical advisory bench",9.2],
+          ["Consumer AI micro-VC","Thesis: 'AI-native consumer habits'; 3 deals in 2026",8.6],
+          ["Angel syndicate of doctors","Small cheques with domain credibility",8.0],
+          ["Wellness-focused family office","Writes ~$250K tickets alongside a lead",7.1]] },
+];
+const VERIFY = [
+  { k:"all", t:"LLM verifies every candidate", s:"Most accurate and most expensive", cut:0, miss:0 },
+  { k:"distill", t:"Small model skips obvious rejects", s:"~⅓ fewer LLM calls · 1.4% silent misses", cut:.33, miss:1.4 },
+  { k:"gated", t:"Small model + per-client audit gate", s:"22–24% fewer calls · zero misses", cut:.23, miss:0, shipped:true },
+];
+let P = PRESETS[0], V = VERIFY[2];
+const pEl = document.getElementById('presets'), vEl = document.getElementById('verify');
+PRESETS.forEach(p => { const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = `${p.t}<small>${p.s}</small>`; b.onclick = () => { P = p; paintOpts(); run(); }; b.dataset.k = p.k; pEl.appendChild(b); });
+VERIFY.forEach(v => { const b = document.createElement('button'); b.className = 'opt'; b.innerHTML = `${v.shipped ? '<span class="tag">SHIPPED</span>' : ''}${v.t}<small>${v.s}</small>`; b.onclick = () => { V = v; paintOpts(); run(); }; b.dataset.k = v.k; vEl.appendChild(b); });
+function paintOpts() {
+  pEl.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', b.dataset.k === P.k));
+  vEl.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', b.dataset.k === V.k));
+}
+const fmt = n => n.toLocaleString('en-IN');
+const UNIVERSE = 89000;
+function run() {
+  const dense = document.getElementById('dense').checked;
+  const stages = [
+    ["Investor universe", "every enriched firm", UNIVERSE, ""],
+    ["Eligibility gate", "stage ∧ sector ∧ geography", P.gate, ""],
+    ["Scored & ranked", dense ? "keyword + rules + vector leg" : "keyword + rules + niche tier", P.scored, ""],
+    ["LLM-verified", "written dossier per fund", P.verified, "llm"],
+    ["Analyst-reviewed shortlist", "client sees this", P.short, "human"],
+  ];
+  const f = document.getElementById('funnel'); f.innerHTML = '';
+  const lg = Math.log10(UNIVERSE);
+  stages.forEach(([l, s, n, c], i) => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = `<div class="lbl">${l}<small>${s}</small></div><div class="bar ${c}"><i></i></div><div class="cnt" data-n="${n}">0</div>`;
+    f.appendChild(r);
+    setTimeout(() => { r.querySelector('i').style.width = (Math.log10(n) / lg * 100) + '%'; count(r.querySelector('.cnt'), n); }, 120 + i * 260);
+  });
+  const calls = Math.round(P.scored * (1 - V.cut) * (dense ? 1.18 : 1));
+  const base = P.scored;
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric ${V.cut ? 'ok' : ''}"><b>${fmt(calls)}</b><span>LLM verification calls ${V.cut ? `(−${Math.round(V.cut * 100)}% vs ${fmt(base)})` : ''}${dense ? ' · vector leg adds re-ranking load' : ''}</span></div>
+    <div class="metric ${V.miss ? 'warn' : 'ok'}"><b>${V.miss ? V.miss + '%' : '0'}</b><span>good funds silently dropped by the skip model</span></div>
+    <div class="metric ok"><b>99.2%</b><span>real backers that pass the gate${dense ? ' (vector leg: no change)' : ''}</span></div>`;
+  const ins = document.getElementById('insight');
+  ins.innerHTML = dense
+    ? "<b>Why I shelved the vector leg:</b> the eligibility gate already recalls about 100% of good matches, so embeddings added cost and complexity without finding new investors worth pitching. It's fashionable, but it didn't earn its place."
+    : V.k === 'distill'
+      ? "<b>Close, but not shipped:</b> cutting a third of the calls is tempting, but 1.4% of good funds would vanish with no trace. A silent miss is worse than a visible cost."
+      : V.k === 'gated'
+        ? "<b>What I shipped:</b> a small model trained on the LLM's own past verdicts skips the obvious rejects, and a per-client audit gate catches its mistakes. Fewer calls, with no good fund lost."
+        : "<b>The baseline:</b> the most accurate setup and the most expensive one. Every candidate gets a full LLM review with a written dossier.";
+  const t = document.getElementById('shortlist');
+  t.innerHTML = `<tr><th>Fund profile (anonymised)</th><th>Why it's on the list</th><th>Score</th></tr>` +
+    P.rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="sc">${r[2].toFixed(1)}</td></tr>`).join('');
+  [ins, t].forEach(e => { e.classList.remove('in'); setTimeout(() => e.classList.add('in'), 1500); });
+}
+function count(el, n) {
+  const t0 = performance.now(), d = 900;
+  (function tick(t) { const p = Math.max(0, Math.min(1, (t - t0) / d)); el.textContent = fmt(Math.round(n * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(tick); })(t0);
+}
+document.getElementById('runBtn').onclick = run;
+document.getElementById('dense').onchange = run;
+paintOpts();
+
+/* ======================= DEAL RADAR ======================= */
+const STEPS = [
+  ["Collected", "RSS feeds + news sweeps, health-checked per source", 4820],
+  ["In the week, de-duplicated", "same story from many outlets collapses to one", 4152],
+  ["Free keyword pre-filter", "no model call yet; removes ~15% of the noise", 3542],
+  ["Cheap-model triage", "headlines sorted in batches of 30", 2493],
+  ["Read in full", "at most 2 articles per company, press wires preferred", 1488],
+  ["Deals extracted & merged", "across sources; 15 extraction failures, all logged", 1347],
+];
+const sEl = document.getElementById('steps');
+STEPS.forEach((s, i) => { const li = document.createElement('li'); li.innerHTML = `<div class="dot">${i + 1}</div><div class="t">${s[0]}<small>${s[1]}</small></div><div class="n">${fmt(s[2])}</div>`; sEl.appendChild(li); });
+const TRI = [["Funding round", 1955, "#3d5afe"], ["Other", 1049, "#c3c7d1"], ["New fund", 317, "#7c3aed"], ["Roundup", 221, "#f59e0b"]];
+const TYPES = [["Venture round", 1189], ["Growth / PE", 45], ["Acquisition", 42], ["Debt", 32], ["Other", 20], ["Grant", 16]];
+const tr = document.getElementById('triage'), tl = document.getElementById('trilegend'), ty = document.getElementById('types');
+TRI.forEach(([n, v, c]) => { const d = document.createElement('div'); d.style.background = c; d.dataset.v = v; d.textContent = fmt(v); tr.appendChild(d); tl.innerHTML += `<span style="--c:${c}">${n}</span>`; });
+TYPES.forEach(([n, v]) => { ty.innerHTML += `<div class="hbar"><span>${n}</span><div class="b"><i data-v="${v}"></i></div><span class="v">${fmt(v)}</span></div>`; });
+ty.innerHTML += `<p class="note" style="margin:6px 0 0">Plus 283 new fund launches. ~1,600 model calls in total.</p>`;
+function replay() {
+  sEl.querySelectorAll('li').forEach(li => li.classList.remove('done'));
+  tr.querySelectorAll('div').forEach(d => d.style.flex = 0);
+  ty.querySelectorAll('i').forEach(i => i.style.width = 0);
+  sEl.querySelectorAll('li').forEach((li, i) => setTimeout(() => {
+    li.classList.add('done');
+    if (i === 3) tr.querySelectorAll('div').forEach(d => d.style.flex = d.dataset.v);
+    if (i === 5) ty.querySelectorAll('i').forEach(x => x.style.width = (x.dataset.v / 1189 * 100) + '%');
+  }, 300 + i * 450));
+}
+document.getElementById('radarBtn').onclick = replay;
+
+/* ======================= CALIBRATION ======================= */
+const CAL = [
+  ["Judge said 'strong fit'", 35, 35, "Gold. All 35 confirmed by the blind reviewers. These labels are safe to train and evaluate on."],
+  ["Judge said 'fit'", 35, 22, "Only 63% held up, so the judge is about 37% too generous here. I stopped treating 'fit' as ground truth and re-checked the 13 disagreements with live web research before using any of them."],
+  ["Judge said 'weak fit'", 20, 3, "Mostly correct to reject. Only 3 of 20 were really a fit."],
+  ["Judge said 'no fit'", 10, 0, "Never wrong in the sample. Rejections from the cheap judge can be trusted."],
+];
+const cr = document.getElementById('calibRows'), cn = document.getElementById('calibNote');
+CAL.forEach(([l, n, ok, note], i) => {
+  const r = document.createElement('div'); r.className = 'row' + (i === 1 ? ' alert' : '');
+  r.innerHTML = `<div><b>${l}</b><br><span class="note">${n} pairs sampled</span></div><div class="b"><i></i></div><div class="v">${ok}/${n} confirmed<br><span class="note">${Math.round(ok / n * 100)}%</span></div>`;
+  r.onclick = () => cn.innerHTML = `<b>${l}:</b> ${note}`;
+  cr.appendChild(r);
+});
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  if (e.target.id === 'calib') cr.querySelectorAll('.row').forEach((r, i) => setTimeout(() => r.querySelector('i').style.width = (CAL[i][2] / CAL[i][1] * 100) + '%', i * 200));
+  if (e.target.id === 'radar') replay();
+  io.unobserve(e.target);
+}), { threshold: .3 });
+run();
+['calib', 'radar'].forEach(id => io.observe(document.getElementById(id)));
+
+/* ======================= DECISION CARDS ======================= */
+const CARDS = [
+  ["Tune the algorithm, or measure first?", "The obvious move was a smarter ranking model.", "I measured first. I built a benchmark from rounds that actually happened, checking whether the ranking surfaces the investors who really invested. Every change has to beat it, so 'it looks better' can't win an argument."],
+  ["Where was the real bottleneck?", "With a strong algorithm, why were some shortlists still off?", "The input. Once the ranking passed 99% backer recall, most bad shortlists came from a wrong intake card: the wrong stage, or a vague description. I gave the intake step its own agent and a human review gate."],
+  ["Automate the send?", "Outreach is the most repetitive step of all.", "No. Everything up to the send is automated, but campaigns are created as drafts and go live only after a person approves them. A bad email to an investor costs a relationship, not just a few minutes."],
+  ["Use the newest technique?", "Vector embeddings were the obvious modern choice.", "I tested them and shelved them. They added no recall over the filter I already had, only cost and complexity. Try the toggle in section 02."],
+  ["Cheaper, or safe?", "A small model could replace a third of the LLM calls.", "I shipped the safe version: 22–24% fewer calls with zero misses, instead of 33% fewer with 1.4% of good funds silently lost. A silent miss is worse than a visible cost."],
+  ["How do you stop old bugs coming back?", "Data pipelines break in the same ways twice.", "Every lesson that cost us once becomes a written rule with a test that enforces it. There are 45 so far, and the whole suite runs at no cost before any change ships."],
+];
+const cEl = document.getElementById('cards');
+CARDS.forEach(([h, q, a]) => { const d = document.createElement('div'); d.className = 'flip'; d.innerHTML = `<h4>${h}</h4><div class="q">${q}</div><div class="a">${a}</div><div class="hint">Click to flip</div>`; d.onclick = () => { d.classList.toggle('open'); d.querySelector('.hint').textContent = d.classList.contains('open') ? 'Click to flip back' : 'Click to flip'; }; cEl.appendChild(d); });
+</script>
+</body>
+</html>
