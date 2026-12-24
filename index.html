@@ -133,6 +133,26 @@
   .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .how .card h4 { margin: 0 0 6px; }
   .how .card p { margin: 0; color: var(--ink2); font-size: 14.5px; }
+
+  .dbstats { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 12px; margin-bottom: 20px; }
+  .dbstats .stat b { font-size: 22px; font-variant-numeric: tabular-nums; }
+  .dbstats .stat span { font-size: 12.5px; }
+  .dbgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .rec { font-size: 14px; }
+  .rec .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .rec .logo { width: 38px; height: 38px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; }
+  .rec .f { display: grid; grid-template-columns: 120px 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); opacity: .18; transition: .4s; }
+  .rec .f.on { opacity: 1; }
+  .rec .f .k { color: var(--ink3); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+  .rec .chip { display: inline-block; background: #f0f1f4; border-radius: 6px; padding: 1px 7px; margin: 0 4px 4px 0; font-size: 12.5px; }
+  .rec .chip.warn { background: var(--gate-soft); color: var(--gate); }
+  .live { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .live div { background: #f6f7f9; border-radius: 10px; padding: 10px 12px; }
+  .live b { display: block; font-size: 20px; }
+  .live span { font-size: 12.5px; color: var(--ink2); }
+  .prog { height: 8px; background: #eef0f3; border-radius: 99px; margin-top: 14px; overflow: hidden; }
+  .prog i { display: block; height: 100%; background: linear-gradient(90deg, #0f7b4f, #34d399); border-radius: 99px; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .65; } }
   footer { padding: 56px 0 80px; border-top: 1px solid var(--line); }
   .cta { background: var(--ink); color: #fff; border-radius: 16px; padding: 30px 32px; display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .cta h3 { margin: 0 0 4px; font-size: 22px; }
@@ -141,7 +161,8 @@
 
   @media (max-width: 900px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
-    .map-shell, .sim, .radar { grid-template-columns: 1fr; }
+    .map-shell, .sim, .radar, .dbgrid { grid-template-columns: 1fr; }
+    .dbstats { grid-template-columns: repeat(2, minmax(0,1fr)); }
     .lanes { grid-template-columns: 1fr 1fr; }
     .lane::after { display: none; }
     .panel { position: static; }
@@ -163,7 +184,7 @@
 <nav><div class="wrap">
   <b><a href="https://www.linkedin.com/in/bansal-manit/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">Manit Bansal</a></b>
   <span class="links" style="display:flex;gap:22px">
-    <a href="#map">System map</a><a href="#match">Matchmaking</a><a href="#radar">Deal radar</a><a href="#calib">Testing the AI</a><a href="#choices">Trade-offs</a>
+    <a href="#map">System map</a><a href="#db">Database</a><a href="#match">Matchmaking</a><a href="#radar">Deal radar</a><a href="#calib">Testing the AI</a><a href="#choices">Trade-offs</a>
   </span>
 </div></nav>
 
@@ -172,8 +193,8 @@
   <h1>I built the AI systems that run an investment banking research desk.</h1>
   <p class="lede">Work that took analysts days now takes minutes: finding the right investors for a startup, writing the outreach, preparing every call and keeping the deal moving. A person reviews just two things, the intake card and the sample pitches, and usually only gives a go-ahead or a small tweak. Everything else runs on its own. This page shows what each system does and why I built it the way I did.</p>
   <div class="stats">
-    <div class="stat"><b>89,000+</b><span>investor firms in the database I built</span></div>
-    <div class="stat"><b>4.2M+</b><span>investor contacts, ranked for each client</span></div>
+    <div class="stat"><b>106,000+</b><span>investors in a database I built in-house, instead of paying for Tracxn or PitchBook</span></div>
+    <div class="stat"><b>1.44M</b><span>deals and 1.27M investor-team people, kept fresh by agents</span></div>
     <div class="stat"><b>3 days → ~30 min</b><span>research time per client</span></div>
     <div class="stat"><b>~15</b><span>Claude Code agents running on schedules and triggers</span></div>
   </div>
@@ -197,9 +218,60 @@
   </div>
 </div></section>
 
+
+<!-- ================= DATABASE ================= -->
+<section id="db"><div class="wrap">
+  <div class="eyebrow">02 · The foundation</div>
+  <h2>An investor database built in-house, with no Tracxn or PitchBook needed</h2>
+  <p class="sec-lede">Paid databases are expensive, slow to update and stale on early-stage funds. So I built our own: agents research every investor from public sources, work out what it actually does, map its team, portfolio and co-investors, and keep re-checking it. Everything else on this page runs on top of it.</p>
+  <div class="dbstats">
+    <div class="stat"><b data-n="106070">0</b><span>investors (funds, angels, family offices, corporates)</span></div>
+    <div class="stat"><b data-n="1270720">0</b><span>investment-team people</span></div>
+    <div class="stat"><b data-n="1442100">0</b><span>deals: who backed which company</span></div>
+    <div class="stat"><b data-n="320235">0</b><span>portfolio companies</span></div>
+    <div class="stat"><b data-n="631794">0</b><span>co-investor links between investors</span></div>
+    <div class="stat"><b data-n="2810663">0</b><span>career positions tracked</span></div>
+  </div>
+
+  <div class="dbgrid">
+    <div class="card">
+      <h4 style="margin:0 0 4px">Watch one investor's record get built</h4>
+      <p class="note" style="margin:0 0 12px">Illustrative fund. Each stage is an agent step, and a ledger records where each investor is, so a crashed run resumes where it stopped.</p>
+      <ul class="steps" id="dbSteps"></ul>
+      <button class="run" id="dbBtn">Build the record ▶</button>
+    </div>
+    <div class="card">
+      <div class="rec" id="rec"></div>
+    </div>
+  </div>
+
+  <div class="dbgrid" style="margin-top:20px">
+    <div class="card">
+      <h4 style="margin:0 0 4px">Running right now: the refresh pipeline</h4>
+      <p class="note" style="margin:0 0 12px">Re-researches investors from scratch: their website, the portfolio page and its archived history, news, and the team. It only uses each investor's name and website as input, never the database's old answers, so it can catch what's gone stale.</p>
+      <div class="live">
+        <div><b>17,600</b><span>investors re-researched in the last week</span></div>
+        <div><b>88 / 189</b><span>batches of 200 done</span></div>
+        <div><b>~457K</b><span>contact rows checked</span></div>
+      </div>
+      <div class="prog"><i style="width:46.6%"></i></div>
+      <p class="note" style="margin:6px 0 0">Started 17 Dec 2026, still running. Several lanes run in parallel and pause and retry on their own when a data source fails.</p>
+    </div>
+    <div class="card">
+      <h4 style="margin:0 0 8px">How it writes, because the data is the product</h4>
+      <ul style="margin:0;padding-left:18px;font-size:14.5px">
+        <li><b>Additive only.</b> It never deletes. New deals, companies and people are added with their source attached.</li>
+        <li><b>Disagreements are flagged, not overwritten.</b> If the website says something different from the database, it opens an issue for review instead of picking a winner.</li>
+        <li><b>Former investments are kept.</b> Archived versions of the portfolio page show which companies were dropped, so "used to back" and "backs now" stay separate.</li>
+        <li><b>Dry run first.</b> Every write plan is executed and rolled back before anything is committed.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
 <!-- ================= MATCHMAKING ================= -->
 <section id="match"><div class="wrap">
-  <div class="eyebrow">02 · The one I'm proudest of</div>
+  <div class="eyebrow">03 · The one I'm proudest of</div>
   <h2>Run the matchmaking engine</h2>
   <p class="sec-lede">Choose a startup and run it. The engine narrows tens of thousands of investors to a shortlist the client can actually work through. Then change the design choices to see the trade-offs I tested.
   <br><span class="note">The startups, counts and shortlist rows are illustrative. The percentages come from my backtests and evaluations.</span></p>
@@ -232,7 +304,7 @@
 
 <!-- ================= RADAR ================= -->
 <section id="radar"><div class="wrap">
-  <div class="eyebrow">03 · A sourcing agent</div>
+  <div class="eyebrow">04 · A sourcing agent</div>
   <h2>Deal radar: a week of funding news in 34 minutes</h2>
   <p class="sec-lede">The pipeline reads every funding announcement across RSS feeds and news sweeps, works out what each one actually is, reads the important ones in full and builds a deduplicated database of rounds and new funds. These are the real numbers from the week of 10–16 Dec 2026.</p>
   <div class="radar">
@@ -253,7 +325,7 @@
 
 <!-- ================= CALIBRATION ================= -->
 <section id="calib"><div class="wrap">
-  <div class="eyebrow">04 · Testing the AI before trusting it</div>
+  <div class="eyebrow">05 · Testing the AI before trusting it</div>
   <h2>I checked the AI grader before trusting it</h2>
   <p class="sec-lede">A cheap LLM judge labelled investor–startup pairs to build my benchmark. Before relying on those labels, I took a stratified sample of 100 pairs and had three blind, independent Claude reviewers re-grade each one from the same evidence. Click a row to see what it meant.</p>
   <div class="card calib">
@@ -264,14 +336,14 @@
 
 <!-- ================= CHOICES ================= -->
 <section id="choices"><div class="wrap">
-  <div class="eyebrow">05 · Choices and trade-offs</div>
+  <div class="eyebrow">06 · Choices and trade-offs</div>
   <h2>The decisions behind it</h2>
   <p class="sec-lede">Each card is a fork in the road I hit. Click one to see which way I went and why.</p>
   <div class="grid3" id="cards"></div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="eyebrow">06 · How I work</div>
+  <div class="eyebrow">07 · How I work</div>
   <h2>Agent-native, every day</h2>
   <div class="how">
     <div class="card"><h4>Several agents at once</h4><p>Most days I have background agents running enrichment waves, scheduled pipelines and research sweeps while I work on something else.</p></div>
@@ -321,7 +393,7 @@ const NODES = {
   match:    { t:"Matchmaking engine", s:"89K firms → shortlist", lane:2, auto:true, link:"#match",
     trig:"Runs once the intake card is approved",
     does:"Hard eligibility filter, scoring on several signals, a niche tier for specialist investors, then LLM verification with a written dossier for each fund. Output is a ranked shortlist.",
-    why:"It's measured against real rounds. 99.2% of a round's actual backers get through the filter in backtests. Try it in section 02.",
+    why:"It's measured against real rounds. 99.2% of a round's actual backers get through the filter in backtests. Try it in section 03.",
     num:"99.2% backer recall at the eligibility gate" },
   tiers:    { t:"Contact selection", s:"Who to write to at each fund", lane:2, auto:true,
     trig:"Runs right after the funds are chosen",
@@ -351,14 +423,14 @@ const NODES = {
     trig:"A nightly schedule",
     does:"Pulls the CRM boards, deal trackers and the database, then rebuilds a management dashboard: client timelines, lifecycle stages, flags, monthly trends, team performance and at-risk deals.",
     why:"It flags at-risk deals before anyone has to ask." },
-  engine:   { t:"Investor data engine", s:"The foundation under everything", lane:"f", auto:true,
+  engine:   { t:"Investor database", s:"Built in-house · replaces paid data tools", lane:"f", auto:true, link:"#db",
     trig:"Runs in waves across the whole investor universe",
     does:"A 9-stage pipeline per investor: resolve the entity → classify it → find LinkedIn → build the firm profile → infer its thesis from what it says and what it actually backs → map the team → map co-investors → deduplicate → load into the database. A ledger records progress per investor so a crashed wave resumes where it stopped.",
     why:"Every hard-won fix is written down as a rule with a test that enforces it: 45 so far, all run for free before any change ships.",
-    num:"89,000+ firms · 4.2M+ contacts" },
+    num:"106K investors · 1.27M people · 1.44M deals · 320K companies" },
   radar:    { t:"Deal radar", s:"Funding news → deal database", lane:"f", auto:true, link:"#radar",
     trig:"Runs weekly",
-    does:"Reads a week of funding news, sorts it with a cheap model, reads the articles that matter, extracts structured deals and merges them across sources. See section 03.",
+    does:"Reads a week of funding news, sorts it with a cheap model, reads the articles that matter, extracts structured deals and merges them across sources. See section 04.",
     why:"Spend tokens only where they change the answer.",
     num:"4,820 items → 1,347 rounds in 34 min" },
 };
@@ -418,7 +490,7 @@ function paintOpts() {
   pEl.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', b.dataset.k === P.k));
   vEl.querySelectorAll('.opt').forEach(b => b.classList.toggle('on', b.dataset.k === V.k));
 }
-const fmt = n => n.toLocaleString('en-IN');
+const fmt = n => n.toLocaleString('en-US');
 const UNIVERSE = 89000;
 function run() {
   const dense = document.getElementById('dense').checked;
@@ -511,17 +583,55 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   if (e.target.id === 'calib') cr.querySelectorAll('.row').forEach((r, i) => setTimeout(() => r.querySelector('i').style.width = (CAL[i][2] / CAL[i][1] * 100) + '%', i * 200));
   if (e.target.id === 'radar') replay();
+  if (e.target.id === 'db') { countUp(); buildRec(); }
   io.unobserve(e.target);
 }), { threshold: .3 });
 run();
-['calib', 'radar'].forEach(id => io.observe(document.getElementById(id)));
+['calib', 'radar', 'db'].forEach(id => io.observe(document.getElementById(id)));
+
+
+/* ======================= DATABASE ======================= */
+const DBS = [
+  ["Resolve", "name + website → one investor, duplicates merged", "id"],
+  ["Classify", "what kind of investor, which stages", "type"],
+  ["Find LinkedIn", "company page matched and verified", "li"],
+  ["Firm profile", "HQ, cheque size, fund size", "prof"],
+  ["Thesis", "what it says it backs vs what it actually backs", "thesis"],
+  ["Team", "investment-team people and roles", "team"],
+  ["Co-investors", "who it repeatedly invests alongside", "co"],
+  ["Dedupe + load", "checked against the whole database, then written", "load"],
+];
+const REC = {
+  id:    ["Investor", "Example Seed Fund <span class='note'>· examplefund.vc (illustrative)</span>"],
+  type:  ["Type", "<span class='chip'>VC fund</span><span class='chip'>Pre-seed</span><span class='chip'>Seed</span>"],
+  li:    ["LinkedIn", "Company page matched ✓"],
+  prof:  ["Profile", "Bengaluru · cheques ₹2–8 Cr · leads or co-leads"],
+  thesis:["Thesis", "<b>Says:</b> consumer, fintech, B2B SaaS<br><b>Actually backs:</b> 70% consumer in the last 24 months <span class='chip warn'>difference flagged</span>"],
+  team:  ["Team", "2 partners · 1 principal · 3 analysts (who to write to comes later)"],
+  co:    ["Co-investors", "<span class='chip'>3 funds it co-invests with most</span><span class='chip'>2 angel networks</span>"],
+  load:  ["Status", "<b style='color:var(--good)'>Loaded · ledger complete · ready for matchmaking</b>"],
+};
+const dbS = document.getElementById('dbSteps'), rec = document.getElementById('rec');
+DBS.forEach((s, i) => { const li = document.createElement('li'); li.innerHTML = `<div class="dot">${i + 1}</div><div class="t">${s[0]}<small>${s[1]}</small></div><div class="n"></div>`; dbS.appendChild(li); });
+rec.innerHTML = `<div class="hd"><div class="logo">E</div><div><b>Investor record</b><br><span class="note">one of 106,000+</span></div></div>` +
+  DBS.map(s => `<div class="f" data-k="${s[2]}"><div class="k">${REC[s[2]][0]}</div><div>${REC[s[2]][1]}</div></div>`).join('');
+function buildRec() {
+  dbS.querySelectorAll('li').forEach(li => li.classList.remove('done'));
+  rec.querySelectorAll('.f').forEach(f => f.classList.remove('on'));
+  DBS.forEach((s, i) => setTimeout(() => {
+    dbS.querySelectorAll('li')[i].classList.add('done');
+    rec.querySelector(`.f[data-k="${s[2]}"]`).classList.add('on');
+  }, 250 + i * 420));
+}
+document.getElementById('dbBtn').onclick = buildRec;
+function countUp() { document.querySelectorAll('.dbstats b').forEach(b => count(b, +b.dataset.n)); }
 
 /* ======================= DECISION CARDS ======================= */
 const CARDS = [
   ["Tune the algorithm, or measure first?", "The obvious move was a smarter ranking model.", "I measured first. I built a benchmark from rounds that actually happened, checking whether the ranking surfaces the investors who really invested. Every change has to beat it, so 'it looks better' can't win an argument."],
   ["Where was the real bottleneck?", "With a strong algorithm, why were some shortlists still off?", "The input. Once the ranking passed 99% backer recall, most bad shortlists came from a wrong intake card: the wrong stage, or a vague description. I gave the intake step its own agent and a human review gate."],
   ["Where should a person look?", "Every step could have a review gate.", "Only two: the intake card, because everything downstream depends on it, and the sample pitches, because they set the voice for every investor email. Even those usually need just a go-ahead or a small tweak. Everything else, sending included, runs on its own."],
-  ["Use the newest technique?", "Vector embeddings were the obvious modern choice.", "I tested them and shelved them. They added no recall over the filter I already had, only cost and complexity. Try the toggle in section 02."],
+  ["Use the newest technique?", "Vector embeddings were the obvious modern choice.", "I tested them and shelved them. They added no recall over the filter I already had, only cost and complexity. Try the toggle in section 03."],
   ["Cheaper, or safe?", "A small model could replace a third of the LLM calls.", "I shipped the safe version: 22–24% fewer calls with zero misses, instead of 33% fewer with 1.4% of good funds silently lost. A silent miss is worse than a visible cost."],
   ["How do you stop old bugs coming back?", "Data pipelines break in the same ways twice.", "Every lesson that cost us once becomes a written rule with a test that enforces it. There are 45 so far, and the whole suite runs at no cost before any change ships."],
 ];
