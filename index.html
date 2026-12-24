@@ -170,7 +170,7 @@
 <header><div class="wrap">
   <div class="eyebrow">An interactive tour · 2026</div>
   <h1>I built the AI systems that run an investment banking research desk.</h1>
-  <p class="lede">Work that took analysts days now takes minutes: finding the right investors for a startup, writing the outreach, preparing every call and keeping the deal moving. People step in only where judgment or reputation is at stake. This page shows what each system does and why I built it the way I did.</p>
+  <p class="lede">Work that took analysts days now takes minutes: finding the right investors for a startup, writing the outreach, preparing every call and keeping the deal moving. A person reviews just two things, the intake card and the sample pitches, and usually only gives a go-ahead or a small tweak. Everything else runs on its own. This page shows what each system does and why I built it the way I did.</p>
   <div class="stats">
     <div class="stat"><b>89,000+</b><span>investor firms in the database I built</span></div>
     <div class="stat"><b>4.2M+</b><span>investor contacts, ranked for each client</span></div>
@@ -189,7 +189,7 @@
       <div class="lanes" id="lanes"></div>
       <div class="foundation" id="foundation"></div>
       <div class="legend">
-        <span><span class="pill gate">Human gate</span> a person approves before anything goes to a client or investor</span>
+        <span><span class="pill gate">Human review</span> a quick go-ahead or small tweak; only two steps have one</span>
         <span><span class="pill auto">Automatic</span> runs on a schedule, webhook or sheet row</span>
       </div>
     </div>
@@ -294,30 +294,30 @@
 <script>
 /* ======================= SYSTEM MAP ======================= */
 const NODES = {
-  precall:  { t:"Pre-call pack", s:"Before the first client call", lane:0, gate:true,
+  precall:  { t:"Pre-call pack", s:"Before the first client call", lane:0, auto:true,
     trig:"Starts when a new client row appears in the team's tracker sheet",
     does:"Reads whatever the client sent, in any format (deck, financial model, notes, documents), and writes three things: a prep report for the analyst, a questionnaire for the client, and a pitch-deck review if a deck came in.",
     why:"Clients send material in any shape. Instead of making them fill in a form, the agent reads everything and asks only for what is missing." },
-  postcall: { t:"Post-call pack", s:"After the onboarding call", lane:0, gate:true,
+  postcall: { t:"Post-call pack", s:"After the onboarding call", lane:0, auto:true,
     trig:"An analyst clicks it after the call",
     does:"Pulls the call transcript, updates the questionnaire with what was said, and writes the post-call memo, client notes and a call QC that scores how much of the required ground the call covered.",
     why:"The QC score turns a subjective review of 'how did the call go' into a checklist a junior analyst can learn from." },
-  deckrev:  { t:"Pitch-deck review", s:"Feedback as a visual deck", lane:0, gate:true,
+  deckrev:  { t:"Pitch-deck review", s:"Feedback as a visual deck", lane:0, auto:true,
     trig:"Runs as part of the pre-call or post-call pack",
     does:"Writes detailed slide-by-slide feedback, then turns it into a short visual presentation (HTML and PDF) the founder can actually use.",
     why:"Founders skim long written feedback. A short visual deck gets acted on." },
-  fm:       { t:"Financial model", s:"3 statements + valuation", lane:1, gate:true,
+  fm:       { t:"Financial model", s:"3 statements + valuation", lane:1, auto:true,
     trig:"An analyst requests it from the client folder",
     does:"Builds a client-friendly input sheet from the documents, then a complete model in Google Sheets: P&L, balance sheet, cash flow and valuation. Revisions come from analyst comments.",
     why:"The output is a live spreadsheet with formulas, not a picture of one, so analysts and founders can keep working in it." },
-  deckgen:  { t:"Deck builder", s:"Content → design → versions", lane:1, gate:true,
+  deckgen:  { t:"Deck builder", s:"Content → design → versions", lane:1, auto:true,
     trig:"Three gated commands an analyst runs in order",
-    does:"Drafts slide content from the client's folder and website for review, sets a design contract (theme, value words, imagery), then builds the deck with several design variants per slide. A person picks one variant per slide, and every feedback round is saved as a new version.",
-    why:"AI is good at generating options and people are good at choosing. The design-variant matrix plays to both." },
+    does:"Drafts slide content from the client's folder and website for review, sets a design contract (theme, value words, imagery), then builds the deck with several design variants per slide, and every feedback round is saved as a new version.",
+    why:"Generating several designs per slide and choosing between them beats one-shot generation." },
   intake:   { t:"Intake card", s:"Client → structured brief", lane:1, gate:true,
     trig:"A row in the tracker sheet",
     does:"Turns a client's materials into one structured card: sectors, stage, raise size, geography, a description built to exclude wrong-fit investors, and known investors to include or verify.",
-    why:"Matchmaking is only as good as its input. I found mistakes in the card mattered more than the ranking algorithm, so this step got its own agent and its own review gate." },
+    why:"Matchmaking is only as good as its input. I found mistakes in the card mattered more than the ranking algorithm, so this step got its own agent and is one of only two places a person looks, usually just to give the go-ahead." },
   match:    { t:"Matchmaking engine", s:"89K firms → shortlist", lane:2, auto:true, link:"#match",
     trig:"Runs once the intake card is approved",
     does:"Hard eligibility filter, scoring on several signals, a niche tier for specialist investors, then LLM verification with a written dossier for each fund. Output is a ranked shortlist.",
@@ -335,15 +335,15 @@ const NODES = {
     trig:"An analyst-curated sheet tab",
     does:"Brings in hand-picked angel investors, fills in missing emails, assigns each a channel and writes angel-specific pitches.",
     why:"Angels don't fit fund-shaped data, so they get their own track instead of being squeezed into the fund pipeline." },
-  pitch:    { t:"Personalised pitches", s:"One pitch per investor", lane:3, gate:true,
-    trig:"After the client approves a base pitch",
-    does:"Adapts the approved pitch to every investor on the list: a long email and a short LinkedIn note, written in batches by fund priority and contact tier. It skips anyone who already has a pitch.",
-    why:"Personalisation starts from a pitch the client has already approved, so the AI tailors the message but never invents claims." },
-  campaign: { t:"Campaign drafts", s:"Email + LinkedIn", lane:3, gate:true,
-    trig:"A row in a campaigns sheet, then a second approval",
-    does:"Creates email and LinkedIn campaigns as drafts, routing each tier to the right sender, and writes the campaign IDs back to the sheet. A campaign goes live only when a person flips Activate after reviewing the drafts.",
-    why:"Two passes by design. Nothing reaches an investor's inbox without a person approving it, because that's where reputation is at stake." },
-  callprep: { t:"Investor call prep", s:"Before every investor call", lane:3, gate:true,
+  pitch:    { t:"Personalised pitches", s:"Samples reviewed, then every investor", lane:3, gate:true,
+    trig:"Sample pitches are reviewed first (usually a go-ahead or small tweak), then it runs for the whole list",
+    does:"Adapts the signed-off pitch to every investor on the list: a long email and a short LinkedIn note, written in batches by fund priority and contact tier. It skips anyone who already has a pitch.",
+    why:"Personalisation starts from sample pitches that were signed off, so the AI tailors the message but never invents claims." },
+  campaign: { t:"Campaign drafts", s:"Email + LinkedIn", lane:3, auto:true,
+    trig:"Runs as soon as the pitches are ready",
+    does:"Creates the email and LinkedIn campaigns, routes each tier to the right sender, writes the campaign IDs back to the sheet and starts them.",
+    why:"The review happens where it changes the message, at the sample pitches, so the send itself needs no extra step." },
+  callprep: { t:"Investor call prep", s:"Before every investor call", lane:3, auto:true,
     trig:"When an investor call is booked",
     does:"Writes a report on the fund, a call structure tailored to that investor, a mock-call guide for the analyst, and feedback after the call.",
     why:"Founders practise against the specific investor they're about to meet, not a generic one." },
@@ -374,7 +374,7 @@ Object.entries(NODES).filter(([, n]) => n.lane === 'f').forEach(([k, n]) => {
 });
 function btn(k, n) {
   const b = document.createElement('button'); b.className = 'node'; b.dataset.k = k;
-  b.innerHTML = `${n.t}<small>${n.s}</small><span class="pill ${n.gate ? 'gate' : 'auto'}">${n.gate ? 'Human gate' : 'Automatic'}</span>`;
+  b.innerHTML = `${n.t}<small>${n.s}</small><span class="pill ${n.gate ? 'gate' : 'auto'}">${n.gate ? 'Human review' : 'Automatic'}</span>`;
   b.onclick = () => show(k); return b;
 }
 function show(k) {
@@ -427,7 +427,7 @@ function run() {
     ["Eligibility gate", "stage ∧ sector ∧ geography", P.gate, ""],
     ["Scored & ranked", dense ? "keyword + rules + vector leg" : "keyword + rules + niche tier", P.scored, ""],
     ["LLM-verified", "written dossier per fund", P.verified, "llm"],
-    ["Analyst-reviewed shortlist", "client sees this", P.short, "human"],
+    ["Ranked shortlist", "goes straight to contact selection", P.short, ""],
   ];
   const f = document.getElementById('funnel'); f.innerHTML = '';
   const lg = Math.log10(UNIVERSE);
@@ -520,7 +520,7 @@ run();
 const CARDS = [
   ["Tune the algorithm, or measure first?", "The obvious move was a smarter ranking model.", "I measured first. I built a benchmark from rounds that actually happened, checking whether the ranking surfaces the investors who really invested. Every change has to beat it, so 'it looks better' can't win an argument."],
   ["Where was the real bottleneck?", "With a strong algorithm, why were some shortlists still off?", "The input. Once the ranking passed 99% backer recall, most bad shortlists came from a wrong intake card: the wrong stage, or a vague description. I gave the intake step its own agent and a human review gate."],
-  ["Automate the send?", "Outreach is the most repetitive step of all.", "No. Everything up to the send is automated, but campaigns are created as drafts and go live only after a person approves them. A bad email to an investor costs a relationship, not just a few minutes."],
+  ["Where should a person look?", "Every step could have a review gate.", "Only two: the intake card, because everything downstream depends on it, and the sample pitches, because they set the voice for every investor email. Even those usually need just a go-ahead or a small tweak. Everything else, sending included, runs on its own."],
   ["Use the newest technique?", "Vector embeddings were the obvious modern choice.", "I tested them and shelved them. They added no recall over the filter I already had, only cost and complexity. Try the toggle in section 02."],
   ["Cheaper, or safe?", "A small model could replace a third of the LLM calls.", "I shipped the safe version: 22–24% fewer calls with zero misses, instead of 33% fewer with 1.4% of good funds silently lost. A silent miss is worse than a visible cost."],
   ["How do you stop old bugs coming back?", "Data pipelines break in the same ways twice.", "Every lesson that cost us once becomes a written rule with a test that enforces it. There are 45 so far, and the whole suite runs at no cost before any change ships."],
